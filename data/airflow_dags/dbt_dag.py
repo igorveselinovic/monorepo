@@ -43,17 +43,17 @@ with DAG(
 
     dbt_compile_task = BashOperator(
         task_id="dbt_compile",
-        bash_command=f"dbt compile --project-dir {project_dir}",
+        bash_command=f"dbt compile --project-dir {project_dir} --select tag:airflow",
     )
 
     dbt_run_task = BashOperator(
         task_id="dbt_run",
-        bash_command=f"dbt run --project-dir {project_dir}",
+        bash_command=f"dbt run --project-dir {project_dir} --select tag:airflow",
     )
 
     dbt_test_task = BashOperator(
         task_id="dbt_test",
-        bash_command=f"dbt test --project-dir {project_dir}",
+        bash_command=f"dbt test --project-dir {project_dir} --select tag:airflow",
     )
 
     dbt_version_task >> dbt_compile_task >> dbt_run_task >> dbt_test_task

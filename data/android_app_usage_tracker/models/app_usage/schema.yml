@@ -4,6 +4,8 @@ version: 2
 models:
   - name: mart_usage_events
     description: "Mart table for Android app usage events"
+    config:
+      tags: ['airflow']
     columns:
       - name: usage_event_id
         description: "The natural primary key from the raw data source"
@@ -84,6 +86,8 @@ models:
 
   - name: mart_unlock_events
     description: "Mart table for Android unlock events"
+    config:
+      tags: ['airflow']
     columns:
       - name: unlock_event_id
         description: "The natural primary key from the raw data source"
@@ -103,5 +107,34 @@ models:
       - name: unlock_event_timestamp_local
         description: "The time of the app unlock event (i.e, when the device was unlocked) in ISO-8601 format in the local timezone"
         data_type: text
+        data_tests:
+          - not_null
+
+  - name: base_events
+    description: "Base table for de-duplicated Android app usage events"
+    config:
+      tags: ['airflow']
+    columns:
+      - name: id
+        description: "The natural primary key from the raw data source"
+        data_type: integer
+        data_tests:
+          - unique
+          - not_null
+      - name: bucketrow
+        description: "Natural foreign key of the bucket where this event is stored"
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: starttime
+        description: "The start time of the app usage event (i.e, when the app was opened)"
+        data_tests:
+          - not_null
+      - name: endtime
+        description: "The end time of the app usage event (i.e, when the app was closed)"
+        data_tests:
+          - not_null
+      - name: data
+        description: "JSON data about the app that was being used"
         data_tests:
           - not_null
