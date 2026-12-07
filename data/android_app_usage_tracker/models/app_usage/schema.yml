@@ -79,7 +79,7 @@ models:
         data_tests:
           - not_null
       - name: app_class_name
-        description: "The name of the class withing the app that was being used"
+        description: "The name of the class within the app that was being used"
         data_type: string
         data_tests:
           - not_null
@@ -107,6 +107,89 @@ models:
       - name: unlock_event_timestamp_local
         description: "The time of the app unlock event (i.e, when the device was unlocked) in ISO-8601 format in the local timezone"
         data_type: text
+        data_tests:
+          - not_null
+
+  - name: mart_hourly_usage_durations
+    description: "Mart table for hourly aggregated Android app usage durations"
+    config:
+      tags: ['airflow']
+    columns:
+      - name: usage_hour_timestamp
+        description: "The start time of the hour for which the app usage duration was aggregated in ISO-8601 format"
+        data_type: text
+        data_tests:
+          - not_null
+      - name: usage_hour_timestamp_local
+        description: "The start time of the hour for which the app usage duration was aggregated in ISO-8601 format in the local timezone"
+        data_type: text
+        data_tests:
+          - not_null
+      - name: app_name
+        description: "The name of the app that was being used"
+        data_type: string
+        data_tests:
+          - not_null
+      - name: app_package_name
+        description: "The package name of the app that was being used"
+        data_type: string
+        data_tests:
+          - not_null
+      - name: total_usage_duration_nanoseconds
+        description: "The total duration (in nanoseconds) of all app usage events within this hour"
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: total_usage_duration_milliseconds
+        description: "The total duration (in milliseconds) of all app usage events within this hour"
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: total_usage_duration_seconds
+        description: "The total duration (in seconds) of all app usage events within this hour"
+        data_type: real
+        data_tests:
+          - not_null
+      - name: total_usage_duration_minutes
+        description: "The total duration (in minutes) of all app usage events within this hour"
+        data_type: real
+        data_tests:
+          - not_null
+
+  - name: base_date_hours
+    description: "Base table for all hours in the date range of the raw data source"
+    config:
+      tags: ['airflow']
+    columns:
+      - name: date
+        description: "The date"
+        data_type: string
+        data_tests:
+          - not_null
+      - name: hour
+        description: "The hour of day in 24 hour time"
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: timestamp
+        description: "The corresponding timestamp of the date and hour of day"
+        data_type: string
+        data_tests:
+          - not_null
+
+  - name: base_apps
+    description: "Base table for all apps in the raw data source"
+    config:
+      tags: ['airflow']
+    columns:
+      - name: app_name
+        description: "The name of the app that was being used"
+        data_type: string
+        data_tests:
+          - not_null
+      - name: app_package_name
+        description: "The package name of the app that was being used"
+        data_type: string
         data_tests:
           - not_null
 
