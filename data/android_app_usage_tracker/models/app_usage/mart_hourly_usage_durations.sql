@@ -1,9 +1,10 @@
 with hourly_usage as (
   select
-    cast(date_hours.timestamp as text)                        as usage_hour_timestamp,
-    apps.app_name                                             as app_name,
-    apps.app_package_name                                     as app_package_name,
-    coalesce(sum(events.usage_event_duration_nanoseconds), 0) as total_nanoseconds
+    cast(date_hours.timestamp as text)                                  as usage_hour_timestamp,
+    cast(datetime(date_hours.timestamp, 'localtime', 'subsec') as text) as usage_hour_timestamp_local,
+    apps.app_name                                                       as app_name,
+    apps.app_package_name                                               as app_package_name,
+    coalesce(sum(events.usage_event_duration_nanoseconds), 0)           as total_nanoseconds
 
   from {{ ref('base_date_hours') }} as date_hours
 
@@ -24,7 +25,18 @@ with hourly_usage as (
 
 select
   usage_hour_timestamp,
-  cast(datetime(usage_hour_timestamp, 'localtime', 'subsec') as text) as usage_hour_timestamp_local,
+  usage_hour_timestamp_local,
+  cast(
+    case strftime('%w', usage_hour_timestamp_local)
+      when '0' then 'Sunday'
+      when '1' then 'Monday'
+      when '2' then 'Tuesday'
+      when '3' then 'Wednesday'
+      when '4' then 'Thursday'
+      when '5' then 'Friday'
+      when '6' then 'Saturday'
+    end as text
+  )                                                                   as usage_day_of_week_local,
   app_name,
   app_package_name,
   cast(total_nanoseconds as int)                                      as total_usage_duration_nanoseconds,
