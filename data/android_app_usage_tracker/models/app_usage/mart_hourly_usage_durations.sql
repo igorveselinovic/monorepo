@@ -1,3 +1,5 @@
+{{ config(materialized='table') }}
+
 with hourly_usage as (
   select
     cast(date_hours.timestamp as text)                                  as usage_hour_timestamp,
