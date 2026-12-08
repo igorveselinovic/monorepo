@@ -18,12 +18,15 @@ with recursive events as (
   union all
 
   select
-    events.id                               as id,
-    events.bucketrow                        as bucketrow,
-    events.adjusted_endtime                 as starttime,
-    events.endtime                          as endtime,
-    events.adjusted_endtime + 3600000000000 as adjusted_endtime,
-    events.data                             as data
+    events.id                                 as id,
+    events.bucketrow                          as bucketrow,
+    events.adjusted_endtime                   as starttime,
+    events.endtime                            as endtime,
+    min(
+      events.endtime,
+      events.adjusted_endtime + 3600000000000
+    )                                         as adjusted_endtime,
+    events.data                               as data
   from
     events
   where
