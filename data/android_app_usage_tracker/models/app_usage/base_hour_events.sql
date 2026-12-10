@@ -18,7 +18,7 @@ with recursive events as (
   union all
 
   select
-    events.id                                 as id,
+    events.id + events.adjusted_endtime       as id,
     events.bucketrow                          as bucketrow,
     events.adjusted_endtime                   as starttime,
     events.endtime                            as endtime,

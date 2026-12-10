@@ -8,12 +8,12 @@ models:
       tags: ['airflow']
     columns:
       - name: usage_event_id
-        description: "The natural primary key from the raw data source"
+        description: "The (sometimes modified) natural primary key from the raw data source"
         data_type: integer
         data_tests:
           - unique:
               config:
-                enabled: false
+                enabled: true
           - not_null
       - name: usage_event_start_unix_timestamp
         description: "The start time of the app usage event (i.e, when the app was opened) in Unix time (nanoseconds)"
