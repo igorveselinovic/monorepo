@@ -1,6 +1,15 @@
 {{ config(materialized='table') }}
 
-with recursive dates as (
+with recursive max_datetime as (
+  select
+    datetime(max(endtime) / 1000000000, 'unixepoch') as max_datetime,
+    date(datetime(max(endtime) / 1000000000, 'unixepoch')) as max_datetime_date,
+    cast(strftime('%H', datetime(max(endtime) / 1000000000, 'unixepoch')) as integer) as max_datetime_hour
+  from
+    {{ source('activity_watch', 'events') }}
+),
+
+dates as (
   select
     date('2026-10-24') as date
   union all
@@ -8,7 +17,7 @@ with recursive dates as (
     date(date, '+1 day')
   from dates
   where
-    date < date('now')
+    date < (select max_datetime_date from max_datetime)
 ),
 
 hours as (
@@ -30,3 +39,9 @@ from dates
 
 left join hours
 on true
+
+where
+  not (
+    date = (select max_datetime_date from max_datetime)
+    and hour > (select max_datetime_hour from max_datetime)
+  )
