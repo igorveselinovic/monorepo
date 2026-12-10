@@ -11,7 +11,7 @@ models:
         description: "The natural primary key from the raw data source"
         data_type: integer
         data_tests:
-          - unique
+          # - unique
           - not_null
       - name: usage_event_start_unix_timestamp
         description: "The start time of the app usage event (i.e, when the app was opened) in Unix time (nanoseconds)"
@@ -221,3 +221,8 @@ models:
         description: "JSON data about the app that was being used"
         data_tests:
           - not_null
+
+  - name: base_hour_events
+    description: "Base table for Android app usage events that have been divided into separate UTC hours"
+    config:
+      tags: ['airflow']

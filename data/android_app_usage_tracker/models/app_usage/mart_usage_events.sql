@@ -2,30 +2,30 @@
 
 with events as (
   select
-    events.id                                              as usage_event_id,
-    events.starttime                                       as usage_event_start_unix_timestamp,
+    events.id                                               as usage_event_id,
+    events.starttime                                        as usage_event_start_unix_timestamp,
     cast(
       datetime(
         events.starttime / 1000000000.0,
         'unixepoch',
         'subsec'
       ) as text
-    )                                                      as usage_event_start_timestamp,
-    events.endtime                                         as usage_event_end_unix_timestamp,
+    )                                                       as usage_event_start_timestamp,
+    events.adjusted_endtime                                 as usage_event_end_unix_timestamp,
     cast(
       datetime(
-        events.endtime / 1000000000.0,
+        events.adjusted_endtime / 1000000000.0,
         'unixepoch',
         'subsec'
       ) as text
-    )                                                      as usage_event_end_timestamp,
-    cast(events.endtime - events.starttime as int)         as usage_event_duration_nanoseconds,
-    cast(json_extract(events.data, '$.app') as text)       as app_name,
-    cast(json_extract(events.data, '$.package') as text)   as app_package_name,
-    cast(json_extract(events.data, '$.classname') as text) as app_class_name
+    )                                                       as usage_event_end_timestamp,
+    cast(events.adjusted_endtime - events.starttime as int) as usage_event_duration_nanoseconds,
+    cast(json_extract(events.data, '$.app') as text)        as app_name,
+    cast(json_extract(events.data, '$.package') as text)    as app_package_name,
+    cast(json_extract(events.data, '$.classname') as text)  as app_class_name
 
   from
-    {{ ref('base_events') }} as events
+    {{ ref('base_hour_events') }} as events
   left join
     {{ source('activity_watch', 'buckets') }} as buckets
   on
