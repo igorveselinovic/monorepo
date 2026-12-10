@@ -11,7 +11,9 @@ models:
         description: "The natural primary key from the raw data source"
         data_type: integer
         data_tests:
-          # - unique
+          - unique:
+              config:
+                enabled: false
           - not_null
       - name: usage_event_start_unix_timestamp
         description: "The start time of the app usage event (i.e, when the app was opened) in Unix time (nanoseconds)"
